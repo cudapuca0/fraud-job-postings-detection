@@ -1,7 +1,11 @@
 # Project Status & Handoff
 
 > **For teammates and their AI assistants:** read this file first. It records what exists, what the results are,
-> what decisions were made, and what is left to do. Last updated: 2026-11-27.
+> what decisions were made, and what is left to do. Last updated: 2026-11-28.
+>
+> ⚠️ **Use the group-split numbers (section 3, "Group split" column) in the report and slides.** The random-split
+> numbers overstate performance and appear only as a comparison (slide 6 and Limitations). Details:
+> `docs/group_split_results.md`.
 
 ## 1. The assignment (INSY 669/670 group project)
 Course brief: "Social Media Management for Retail": apply text / image / network analytics to a real business problem.
@@ -36,36 +40,55 @@ quality of tools + experimentation + **hyperparameter tuning** 30% · proposal 1
 * Outputs: 10 charts in `figures/`, result tables in `results/`, headline numbers in `results/summary.json`.
 * Evaluation protocol: stratified 80/20 split, test set used once; all tuning by 5-fold CV on train.
   **Primary metric PR-AUC** (accuracy is useless: 95.2% of postings are legitimate). Also ROC-AUC, Recall@5% and Precision@5%.
+* **Group-aware split + scam-ring network** in `notebooks/alex_group_split.ipynb` (same code in `.py`; needs `networkx`):
+  1. Network: postings linked when they share a company profile, a (near-)identical description, an email or a phone
+     number; each connected component = one **operation**, all-fraud operations with 2+ postings = **scam rings**
+  2. Experiments 1 and 2 rerun with `StratifiedGroupKFold` (no operation on both sides of the test split or any CV fold),
+     next to the original random split. Same preprocessing, features, models and grids
+  3. 5-fold stability check, memorisation check on the top fraud words, Experiment 3 (vocabulary used by ≥3 operations)
+  4. Outputs: `figures/11_network_scam_rings.png`, `figures/12_random_vs_group_split.png`, `results/group_split_*`,
+     `results/network_scam_rings.csv`, `results/random_vs_group_split.csv`, summary in `docs/group_split_results.md`
 
-## 3. Results so far (test set: 3,576 postings, 4.8% fraud)
-| Finding | Number |
-|---|---|
-| Dataset | 17,880 postings, 866 fraudulent (4.8%) |
-| Metadata only (LR) | PR-AUC 0.44 |
-| Text only (LR) | PR-AUC 0.93 |
-| Text + metadata (LR) | PR-AUC 0.92 (combining adds nothing) |
-| Best tuned model: **Linear SVM** (C=1, no class weight) | PR-AUC **0.97**, ROC-AUC 0.99 |
-| Tuned logistic regression (C=10, balanced, 1–2-grams) | PR-AUC 0.96 (close to the best and interpretable) |
-| Random forest / Complement NB | PR-AUC 0.95 / 0.92 |
-| **Review top 5% riskiest postings** | **catch 93% of fraud**; ~90% of reviewed postings are fraud |
-| High-risk tier (225 of 3,576 postings) | holds 96% of all fraud |
+## 3. Results (test set: 3,576 postings, 4.8% fraud)
+**Use the "Group split" column.** It tests on scam operations the model has never seen, which is what a platform needs.
+
+| Finding | Random split (old) | **Group split (use this)** |
+|---|---|---|
+| Metadata only (LR), PR-AUC | 0.44 | **0.43** |
+| Text only (LR), PR-AUC | 0.93 | **0.45** |
+| Text + metadata (LR), PR-AUC | 0.92 | **0.60** |
+| Best tuned model: **Linear SVM** | 0.97 (C=1, no class weight) | **0.68** (C=1, balanced) |
+| Tuned logistic regression | 0.96 | **0.66** (C=10, balanced, 1–2-grams) |
+| Random forest / Complement NB | 0.95 / 0.92 | **0.52 / 0.52** |
+| Review top 5%: share of fraud caught | 93% | **66.5%** (64% of reviewed are fraud) |
+| Review top 20%: share of fraud caught | 99% | **91%** |
+
+* Dataset: 17,880 postings, 866 fraudulent (4.8%).
+* **Text vs metadata:** under the group split, combining text and metadata helps (0.60 vs 0.45 on the test fold;
+  0.58 vs 0.54 averaged over 5 folds). Group-split scores vary a lot by fold (0.36–0.79), so word this carefully.
+* **Risk tiers:** `results/risk_tiers.csv` (high-risk tier of 225 postings holding 96% of fraud) uses the **old random
+  split**. For slide 9 use `results/group_split_review_budget.csv` (fraud caught when reviewing the top 1–20%).
+* **Scam rings:** 4,261 operations, 73 scam rings (largest 101 postings). 67% of fraudulent postings belong to a repeat
+  operation. Under the random split, 70% of test-set fraud had a ring sibling in training.
+* **Fraud language:** 6 of the top 20 LR fraud features are used by only 1–2 operations (company names such as
+  `accion`, `aptitude staffing`). General signals used by many operations: `data entry`, `administrative`, `earn`,
+  `money`, "apply using link". See `results/group_split_top_fraud_features.csv`.
 
 **Fraud archetypes found by NMF (no labels used):** home-based data entry / payroll typist ("earn $100–200 daily"),
 urgent part-time cash jobs, cruise-staff / visa / "free accommodation" offers, generic admin/customer-service postings.
 Themes with the most fraud: home/sales-rep and oil & energy (Tidewater-style) postings; teaching abroad (TEFL) has almost none.
 
-## 4. ⚠️ Known issue: fix before trusting the numbers
-Some top fraud features are **company names** (`accion`, `aptitude staffing`, `link urltoken`).
-The same scam operations post many times, so the model partly **memorizes companies** that appear in both train and test,
-which inflates scores. **Fix:** group-aware split (`GroupShuffleSplit` / `StratifiedGroupKFold`), grouping on
-company_profile text (or a hash of it). Postings without a profile need their own grouping, e.g. a hash of the description.
-Rerun both experiments and report **both** the random-split and group-split scores. The drop is itself a finding worth
-discussing under Limitations, and catching it strengthens the "thoroughness" grade.
+## 4. Known issue (resolved): company memorisation
+Some top fraud features were **company names**, because the same scam operations post many times and a random split put
+copies of one operation in both train and test. **Fixed** in `notebooks/alex_group_split.ipynb` with a group-aware split
+on network-based operations (section 2). The random vs group comparison is itself a finding for Key Results and
+Limitations. Remaining limitation: operations are linked only by exact contact hashes and near-identical text, so scammers
+who change emails and rewrite ads would not be linked and some leakage may remain.
 
 ## 5. To do
 | # | Task | Notes |
 |---|---|---|
-| 1 | **Group-aware split fix** (section 4) | Highest priority; all numbers in the report depend on it |
+| 1 | ~~Group-aware split fix~~ ✅ done | `notebooks/alex_group_split.ipynb`; results in section 3 |
 | 2 | Review the notebook as a team | Everyone must be able to explain every section in Q&A |
 | 3 | Name the NMF topics/archetypes in plain business language | `results/nmf_fraud_archetypes.csv`; consider k values other than 10/5 |
 | 4 | Optional extra experiments | char n-grams, field-level TF-IDF (separate vectorizer per field), threshold choice for tiers |
@@ -76,23 +99,24 @@ discussing under Limitations, and catching it strengthens the "thoroughness" gra
 | 9 | Frame the topic for the course | The brief is social media and retail; frame it as platform trust & safety / brand impersonation on job platforms (LinkedIn, Indeed) |
 | 10 | Before going public | Team consent, recruiter-friendly README with the capture-curve chart on top |
 
-Owners and deadlines: **TBD, agree in the group chat.**
+Owners: agreed in the group chat (see the task table there).
 
 ## 6. Slide outline (10 slides, ~1 min each)
 1. Title + hook (harm of job scams to students and newcomers)
 2. Problem: moderators can't check every posting, so this is a triage problem
 3. Data: EMSCAD, 17,880 postings, 4.8% fraud (imbalance)
 4. Approach: pipeline diagram (text / meta / combined → models → risk score; NMF side branch)
-5. Where the signal is: text 0.93 vs metadata 0.44 (`figures/04_…`)
-6. Experimentation & tuning (`figures/05_…`), the 30% tuning criterion
-7. What fraud language looks like (`figures/06_…`)
-8. Fraud archetypes from NMF (`figures/08_…` + archetype table)
-9. **Risk score in practice: top 5% → 93% of fraud** (`figures/09_…`)
-10. Recommendations (score routes postings to human review, not auto-removal) + limitations (company memorization, 2012–2014 data, scammer drift)
+5. Where the signal is (group split): text 0.45, metadata 0.43, combined 0.60 (`figures/12_…`, left panel)
+6. Experimentation & tuning: random vs group split, best model 0.97 → 0.68 (`figures/12_…`), the 30% tuning criterion
+7. What fraud language looks like: general words used by many operations, not company names (`results/group_split_top_fraud_features.csv`)
+8. Fraud archetypes from NMF (`figures/08_…` + archetype table); optional scam-ring network (`figures/11_…`)
+9. **Risk score in practice: top 5% → 66.5% of fraud from unseen operations** (`figures/12_…`, right panel)
+10. Recommendations (score routes postings to human review, not auto-removal; flag postings that match known scam rings) + limitations (random split overstates scores, 2012–2014 data, scammer drift)
 
 ## 7. Working conventions
 * Dataset: download `fake_job_postings.csv` from Kaggle ("Real or Fake Job Posting Prediction") into `data/` (gitignored).
 * `pip install -r requirements.txt`; a full run takes about 15–25 min (the random forest grid is the slowest part).
+  The group-split notebook takes about 25–40 min because both splits run the full grid search.
 * One person owns the main notebook; others experiment in `notebooks/<name>_*.ipynb` and merge what works.
 * Clear notebook outputs before committing, or edit the `.py` version.
 * Report, slides and prompt log drafts: shared Google Drive. Code, figures, results: this repo.
