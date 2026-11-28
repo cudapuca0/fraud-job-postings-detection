@@ -1,0 +1,206 @@
+{
+  "network": {
+    "edges": 139723,
+    "edges_by_link": {
+      "description": 126332,
+      "company profile": 12865,
+      "email": 462,
+      "phone": 64
+    },
+    "operations": 4261,
+    "multi_posting_operations": 1385,
+    "largest_operation": 726,
+    "scam_rings (all-fraud operations with 2+ postings)": 73,
+    "fraud_postings_in_repeat_operations": 578,
+    "share_of_fraud_in_repeat_operations": 0.667,
+    "share_of_legit_in_repeat_operations": 0.848,
+    "mixed_operations (fraud and legit)": 6,
+    "postings_in_mixed_operations": 106,
+    "test_fraud_with_ring_in_training": {
+      "random": 0.699,
+      "group": 0.0
+    }
+  },
+  "test_set_size": {
+    "random": 3576,
+    "group": 3576
+  },
+  "exp1_test_pr_auc": {
+    "random": {
+      "meta": 0.435,
+      "text": 0.926,
+      "combined": 0.922
+    },
+    "group": {
+      "meta": 0.426,
+      "text": 0.451,
+      "combined": 0.601
+    }
+  },
+  "exp1_pr_auc_5_outer_folds": {
+    "group/combined": {
+      "mean": 0.575,
+      "std": 0.16,
+      "min": 0.363,
+      "max": 0.79
+    },
+    "group/meta": {
+      "mean": 0.342,
+      "std": 0.121,
+      "min": 0.212,
+      "max": 0.488
+    },
+    "group/text": {
+      "mean": 0.537,
+      "std": 0.149,
+      "min": 0.337,
+      "max": 0.725
+    },
+    "random/combined": {
+      "mean": 0.892,
+      "std": 0.033,
+      "min": 0.834,
+      "max": 0.916
+    },
+    "random/meta": {
+      "mean": 0.443,
+      "std": 0.029,
+      "min": 0.412,
+      "max": 0.477
+    },
+    "random/text": {
+      "mean": 0.903,
+      "std": 0.03,
+      "min": 0.853,
+      "max": 0.933
+    }
+  },
+  "exp2_test_pr_auc": {
+    "random": {
+      "Logistic regression": 0.964,
+      "Linear SVM": 0.972,
+      "Complement NB": 0.923,
+      "Random forest": 0.948
+    },
+    "group": {
+      "Logistic regression": 0.66,
+      "Linear SVM": 0.682,
+      "Complement NB": 0.515,
+      "Random forest": 0.523
+    }
+  },
+  "best_model_by_cv": {
+    "random": "Linear SVM",
+    "group": "Linear SVM"
+  },
+  "best_model_test": {
+    "random": {
+      "PR-AUC": 0.972,
+      "ROC-AUC": 0.993,
+      "Recall@5%": 0.931,
+      "Precision@5%": 0.899
+    },
+    "group": {
+      "PR-AUC": 0.682,
+      "ROC-AUC": 0.949,
+      "Recall@5%": 0.665,
+      "Precision@5%": 0.642
+    }
+  },
+  "best_params_group_split": {
+    "Logistic regression": {
+      "C": "10",
+      "class_weight": "balanced",
+      "ngram_range": "(1, 2)"
+    },
+    "Linear SVM": {
+      "C": "1",
+      "class_weight": "balanced"
+    },
+    "Complement NB": {
+      "alpha": "0.01"
+    },
+    "Random forest": {
+      "class_weight": "None",
+      "min_samples_leaf": "3"
+    }
+  },
+  "review_budget_recall": {
+    "random": {
+      "1%": 0.208,
+      "2%": 0.416,
+      "5%": 0.931,
+      "10%": 0.988,
+      "20%": 0.994
+    },
+    "group": {
+      "1%": 0.191,
+      "2%": 0.358,
+      "5%": 0.665,
+      "10%": 0.757,
+      "20%": 0.908
+    }
+  },
+  "exp3_test_pr_auc": {
+    "Linear SVM": {
+      "all n-grams": 0.682,
+      "n-grams in \u22653 operations": 0.679
+    },
+    "Logistic regression": {
+      "all n-grams": 0.66,
+      "n-grams in \u22653 operations": 0.657
+    }
+  },
+  "top_fraud_features_group_split": [
+    {
+      "feature": "link urltoken",
+      "fraud operations using it": 32.0,
+      "type": "general fraud language"
+    },
+    {
+      "feature": "line requirements",
+      "fraud operations using it": 14.0,
+      "type": "general fraud language"
+    },
+    {
+      "feature": "using link",
+      "fraud operations using it": 21.0,
+      "type": "general fraud language"
+    },
+    {
+      "feature": "apply using",
+      "fraud operations using it": 21.0,
+      "type": "general fraud language"
+    },
+    {
+      "feature": "earn",
+      "fraud operations using it": 28.0,
+      "type": "general fraud language"
+    },
+    {
+      "feature": "data entry",
+      "fraud operations using it": 48.0,
+      "type": "general fraud language"
+    },
+    {
+      "feature": "administrative",
+      "fraud operations using it": 67.0,
+      "type": "general fraud language"
+    },
+    {
+      "feature": "accion",
+      "fraud operations using it": 1.0,
+      "type": "single operation (company / template)"
+    },
+    {
+      "feature": "link",
+      "fraud operations using it": 36.0,
+      "type": "general fraud language"
+    },
+    {
+      "feature": "aptitude staffing",
+      "fraud operations using it": 1.0,
+      "type": "single operation (company / template)"
+    }
+  ]
+}

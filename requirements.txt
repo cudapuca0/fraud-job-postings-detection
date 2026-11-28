@@ -4,3 +4,4 @@ scikit-learn>=1.3
 scipy>=1.10
 matplotlib>=3.7
 jupyter
+networkx>=3.0
