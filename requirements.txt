@@ -5,3 +5,6 @@ scipy>=1.10
 matplotlib>=3.7
 jupyter
 networkx>=3.0
+imbalanced-learn>=0.12
+gradio>=4.0
+joblib

@@ -15,3 +15,7 @@ venv/
 
 # Local logs
 run_log.txt
+
+# Python cache
+app/__pycache__/
+notebooks/__pycache__/

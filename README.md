@@ -56,3 +56,6 @@ function, location.
   and merge results that work.
 * Commit with **Restart & Clear Output** to keep diffs small, or edit the `.py` version.
 * Report, slides and prompt log drafts live in the shared Google Drive folder.
+
+## Feedback round (Dec 2026)
+SMOTE and precision/recall (`notebooks/smote_precision_recall.ipynb`), a Qwen + LoRA context-aware classifier for Colab (`notebooks/qwen_lora_classifier.ipynb`) and a Gradio app (`app/`). Summary and numbers: `docs/feedback_round.md`.
