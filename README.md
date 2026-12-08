@@ -59,3 +59,5 @@ function, location.
 
 ## Feedback round (Dec 2026)
 SMOTE and precision/recall (`notebooks/smote_precision_recall.ipynb`), a Qwen + LoRA context-aware classifier for Colab (`notebooks/qwen_lora_classifier.ipynb`) and a Gradio app (`app/`). Summary and numbers: `docs/feedback_round.md`.
+
+**Start here:** `docs/PROJECT_STATUS.md` (status, docs index, to-dos). Report draft: `docs/report_draft_key_results.md`; presentation and Q&A: `docs/presentation_guide_qa.md`; models explained: `docs/models_tuning_validation.md`.

@@ -1,11 +1,45 @@
 # Project Status & Handoff
 
 > **For teammates and their AI assistants:** read this file first. It records what exists, what the results are,
-> what decisions were made, and what is left to do. Last updated: 2026-11-28.
+> what decisions were made, and what is left to do. Last updated: 2026-12-08 (feedback round).
 >
 > ⚠️ **Use the group-split numbers (section 3, "Group split" column) in the report and slides.** The random-split
 > numbers overstate performance and appear only as a comparison (slide 6 and Limitations). Details:
 > `docs/group_split_results.md`.
+
+## 0. Where things stand (2026-12-08)
+
+**Instructor feedback** asked for: SMOTE for class imbalance, precision and recall for the models, a context-aware
+classifier (fine-tune a decoder-only LLM such as Qwen with LoRA to generate the label as text), and a Gradio GUI.
+
+| Item | Status | Where |
+|---|---|---|
+| SMOTE + precision/recall | ✅ Done on real data. SMOTE does **not** improve ranking (SVM PR-AUC 0.682–0.686 for every strategy; 0.634 vs 0.634 over 5 folds); it only shifts the precision/recall trade-off | `notebooks/smote_precision_recall.ipynb`, `results/smote_*`, `figures/13_*`, `figures/14_*` |
+| Qwen + LoRA classifier | ⚠️ Notebook ready and data prep tested; **needs one Colab GPU run (T4, about 30–45 min)** | `notebooks/qwen_lora_classifier.ipynb` + `data/group_split_assignments.csv` |
+| Gradio app | ✅ Built and tested (ring check + risk score + explanations) | `app/` (run `python app/app.py --share`), screenshot `figures/15_gradio_app.png` |
+| Report: 4. Key Results | ❌ **Missing from the Final Report**; full draft ready for review | `docs/report_draft_key_results.md` |
+| Report: feedback additions | Draft ready (Methodology paragraphs, one-line edits, what to trim to stay ≤ 5 pages) | `docs/report_draft_key_results.md` |
+| Slides | Deck had 12 slides and ~11 min of speech; must get to ≤ 10 slides, ≤ 10 min; add SMOTE line + app demo | `docs/presentation_guide_qa.md` |
+
+**Docs index (read in this order):**
+1. `docs/PROJECT_STATUS.md` (this file): status and to-dos
+2. `docs/feedback_round.md`: everything added for the instructor feedback, with all numbers
+3. `docs/report_draft_key_results.md`: text to paste into the report
+4. `docs/presentation_guide_qa.md`: each slide's message, 25+ Q&A answers, who answers what
+5. `docs/models_tuning_validation.md`: plain-language explanation of the models, tuning, cross-validation + appendix tables
+6. `docs/group_split_results.md`, `docs/extra_experiments_results.md`: group split and Katerina's extra experiments
+
+**Numbers convention:** headline results in the report and slides use **five-fold averages** (SVM PR-AUC 0.63; top 5%
+catches 61%, top 20% catches 83%). Test-fold numbers (0.68, 66.5%, 91%) are also correct; say which one you mean.
+
+**Open to-dos (Dec 8):**
+1. Run `notebooks/qwen_lora_classifier.ipynb` in Colab and push `results/llm_lora_results.csv`; fill the two
+   [PENDING] placeholders in the report draft.
+2. Team review of `docs/report_draft_key_results.md` (Katerina: confirm before pasting Key Results), then paste into
+   the Final Report and trim to 5 pages.
+3. Slides: merge the two risk-score slides, add precision/recall + SMOTE line to slide 6, add an app demo slide; get
+   to ≤ 10 slides and a timed run under 10 minutes.
+4. Everyone: add your own AI prompts to `docs/prompt_log.md`.
 
 ## 1. The assignment (INSY 669/670 group project)
 Course brief: "Social Media Management for Retail": apply text / image / network analytics to a real business problem.
@@ -91,7 +125,8 @@ who change emails and rewrite ads would not be linked and some leakage may remai
 | 1 | ~~Group-aware split fix~~ ✅ done | `notebooks/alex_group_split.ipynb`; results in section 3 |
 | 2 | Review the notebook as a team | Everyone must be able to explain every section in Q&A |
 | 3 | Name the NMF topics/archetypes in plain business language | `results/nmf_fraud_archetypes.csv`; consider k values other than 10/5 |
-| 4 | Optional extra experiments | char n-grams, field-level TF-IDF (separate vectorizer per field), threshold choice for tiers |
+| 4 | ~~Optional extra experiments~~ ✅ done (Katerina) | char n-grams, field-level TF-IDF, tiers: `docs/extra_experiments_results.md` |
+| 4b | ~~Instructor feedback: SMOTE, precision/recall, Gradio~~ ✅ done · Qwen + LoRA needs a Colab run | See section 0 |
 | 5 | Data description write-up (deliverable 1) | Start from `results/data_description.csv`; dataset itself stays out of git (Kaggle link in README) |
 | 6 | Keep the prompt log updated (deliverable 2) | `docs/prompt_log.md`: **every teammate adds their own prompts** |
 | 7 | Write the 5-page report (deliverable 4) | Google Drive; structure in section 1 |
